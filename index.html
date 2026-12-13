@@ -110,9 +110,15 @@
       
       <!-- 왼쪽: 캐릭터 캔버스 & 타격 스테이지 -->
       <div class="md:col-span-6 bg-white sketch-box p-5 flex flex-col items-center justify-between relative">
-        <div class="w-full flex justify-between items-center mb-2">
-          <input id="targetName" type="text" value="김팀장" maxlength="10" placeholder="별명 입력 (예: 김팀장)" 
-            class="font-meme text-xl border-b-2 border-black focus:outline-none bg-transparent w-36 text-center" />
+        <div class="w-full flex flex-wrap justify-between items-center gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <input id="targetName" type="text" value="김팀장" maxlength="10" placeholder="별명 입력 (예: 김팀장)" 
+              class="font-meme text-xl border-b-2 border-black focus:outline-none bg-transparent w-32 sm:w-36 text-center" />
+            <div class="inline-flex border-2 border-black rounded-lg overflow-hidden text-xs font-bold">
+              <button type="button" id="gender-M" onclick="setGender('M')" class="px-2 py-1 bg-sky-200 border-r-2 border-black transition">👨 남</button>
+              <button type="button" id="gender-F" onclick="setGender('F')" class="px-2 py-1 bg-white hover:bg-pink-100 transition">👩 여</button>
+            </div>
+          </div>
           <div class="bg-red-100 border-2 border-red-600 text-red-600 font-meme px-3 py-1 rounded-full text-sm">
             누적 응징: <span id="hitCount" class="text-lg">0</span>대
           </div>
@@ -354,7 +360,15 @@
       ]
     };
 
+    const FEMALE_HAIR = [
+      { name: "산발 아줌마펌", svg: `<path d="M72 92 C58 76, 62 52, 82 48 C88 32, 112 30, 120 42 C128 30, 152 32, 158 48 C178 52, 182 76, 168 92 C164 68, 144 56, 120 58 C96 56, 76 68, 72 92 Z" fill="#111"/>` },
+      { name: "칼단발 삔", svg: `<path d="M74 116 C70 60, 88 38, 120 38 C152 38, 170 60, 166 116 L154 116 C156 76, 142 58, 120 58 C98 58, 84 76, 86 116 Z" fill="#111"/><rect x="142" y="54" width="14" height="5" rx="2" fill="#f43f5e" stroke="#111" stroke-width="1.5"/>` },
+      { name: "까치집 똥머리", svg: `<circle cx="120" cy="34" r="16" fill="#111"/><path d="M76 82 C76 42, 164 42, 164 82 C148 56, 92 56, 76 82 Z" fill="#111"/><path d="M106 24 Q96 14 90 22 M134 24 Q144 14 150 22" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>` },
+      { name: "긴 생머리", svg: `<path d="M72 146 L72 78 C72 38, 168 38, 168 78 L168 146 L154 146 L156 80 C154 58, 138 54, 120 56 C102 54, 86 58, 84 80 L86 146 Z" fill="#111"/>` }
+    ];
+
     let state = {
+      gender: 'M',
       face: 0,
       hair: 0,
       eyes: 0,
@@ -435,11 +449,30 @@
       document.getElementById('splashModal').classList.remove('hidden');
     }
 
+    function getHairParts(gender) {
+      return gender === 'F' ? FEMALE_HAIR : PARTS.hair;
+    }
+
+    function buildPoseSvg(poseIdx, gender) {
+      const base = PARTS.pose[poseIdx].svg;
+      if (gender !== 'F') return base;
+      return base + `<polygon points="120,185 98,225 142,225" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`;
+    }
+
+    function setGender(g) {
+      state.gender = g;
+      document.getElementById('gender-M').className = `px-2 py-1 border-r-2 border-black transition ${g === 'M' ? 'bg-sky-200' : 'bg-white hover:bg-sky-50'}`;
+      document.getElementById('gender-F').className = `px-2 py-1 transition ${g === 'F' ? 'bg-pink-200' : 'bg-white hover:bg-pink-50'}`;
+      renderOptionButtons();
+      renderCharacter();
+    }
+
     // 파츠 선택 버튼 렌더링
     function renderOptionButtons() {
       Object.keys(PARTS).forEach(category => {
         const container = document.getElementById(`opt-${category}`);
-        container.innerHTML = PARTS[category].map((item, idx) => `
+        const list = category === 'hair' ? getHairParts(state.gender) : PARTS[category];
+        container.innerHTML = list.map((item, idx) => `
           <button onclick="setPart('${category}', ${idx})" 
             class="py-1.5 px-1 rounded border-2 text-xs font-bold truncate transition
             ${state[category] === idx ? 'bg-yellow-300 border-black' : 'bg-neutral-50 border-neutral-300 hover:border-black'}">
@@ -467,11 +500,14 @@
     }
 
     function buildCharacterInnerSvg(p, isDamaged) {
+      const gender = p.gender || 'M';
       const faceSvg = (PARTS.face[p.face ?? 0] || PARTS.face[0]).svg;
+      const hairList = getHairParts(gender);
+      const hairSvg = (hairList[p.hair] || hairList[0]).svg;
       return `
-        <g>${PARTS.pose[p.pose].svg}</g>
+        <g>${buildPoseSvg(p.pose, gender)}</g>
         <g>${faceSvg}</g>
-        <g>${PARTS.hair[p.hair].svg}</g>
+        <g>${hairSvg}</g>
         <g>${PARTS.eyes[p.eyes].svg}</g>
         <g>${PARTS.glasses[p.glasses].svg}</g>
         <g>${PARTS.mouth[p.mouth].svg}</g>
@@ -485,9 +521,10 @@
     }
 
     function renderCharacter() {
-      document.getElementById('layer-pose').innerHTML = PARTS.pose[state.pose].svg;
+      const hairList = getHairParts(state.gender);
+      document.getElementById('layer-pose').innerHTML = buildPoseSvg(state.pose, state.gender);
       document.getElementById('layer-face').innerHTML = PARTS.face[state.face].svg;
-      document.getElementById('layer-hair').innerHTML = PARTS.hair[state.hair].svg;
+      document.getElementById('layer-hair').innerHTML = (hairList[state.hair] || hairList[0]).svg;
       document.getElementById('layer-eyes').innerHTML = PARTS.eyes[state.eyes].svg;
       document.getElementById('layer-glasses').innerHTML = PARTS.glasses[state.glasses].svg;
       document.getElementById('layer-mouth').innerHTML = PARTS.mouth[state.mouth].svg;
@@ -594,6 +631,7 @@
         comment,
         hits: state.hits,
         parts: {
+          gender: state.gender,
           face: state.face,
           hair: state.hair,
           eyes: state.eyes,
@@ -660,7 +698,7 @@
         <article class="bg-white sketch-box p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-2">
-              <span class="bg-neutral-900 text-white font-meme text-sm px-2.5 py-0.5 rounded">🎯 ${escapeHtml(post.target)}</span>
+              <span class="bg-neutral-900 text-white font-meme text-sm px-2.5 py-0.5 rounded">${post.parts?.gender === 'F' ? '👩' : '👨'} ${escapeHtml(post.target)}</span>
               <span class="text-xs font-bold text-red-600 bg-red-50 border border-red-300 px-2 py-0.5 rounded-full">
                 💥 ${post.hits}대 응징됨
               </span>
