@@ -81,6 +81,9 @@
         <h1 class="font-meme text-2xl sm:text-3xl tracking-tight">노싫어요안해요</h1>
       </div>
       <div class="flex items-center gap-2">
+        <button onclick="showSariInfo()" class="sketch-btn bg-purple-100 hover:bg-purple-200 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg" title="게시글 작성 시 사리 +1 적립">
+          🔮 사리 <span id="sariCount" class="text-purple-700 font-black">0</span>개
+        </button>
         <button onclick="openSplash()" class="sketch-btn bg-yellow-300 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg">
           💊 멘탈충전
         </button>
@@ -234,6 +237,10 @@
 
   <!-- 숨겨진 캡처용 캔버스 -->
   <canvas id="exportCanvas" width="480" height="520" class="hidden"></canvas>
+
+  <!-- 사리 적립 알림 토스트 -->
+  <div id="sariToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-neutral-900 text-purple-200 border-2 border-purple-400 font-meme text-base sm:text-lg px-5 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap">
+  </div>
 
   <script>
     // 1. 멘탈 관리 한 줄 문구 데이터
@@ -394,6 +401,7 @@
       renderOptionButtons();
       renderCharacter();
       renderBoard();
+      renderSari();
     }
 
     function rotateQuote() {
@@ -579,9 +587,41 @@
       });
 
       savePosts(posts);
+      const totalSari = addSari(1);
       document.getElementById('quickComment').value = '';
       renderBoard();
       document.getElementById('boardSection').scrollIntoView({ behavior: 'smooth' });
+      showSariToast(`🔮 사리 +1개 적립! (총 ${totalSari}개 · 아직 쓸 데는 없음)`);
+    }
+
+    // 사리 적립 관리
+    function getSariCount() {
+      return Number(localStorage.getItem('nodap_sari') || 0);
+    }
+
+    function renderSari() {
+      document.getElementById('sariCount').innerText = getSariCount();
+    }
+
+    function addSari(amount) {
+      const next = getSariCount() + amount;
+      localStorage.setItem('nodap_sari', String(next));
+      renderSari();
+      return next;
+    }
+
+    function showSariInfo() {
+      const count = getSariCount();
+      showSariToast(`🔮 현재 사리 ${count}개 보유 중! (용도: 미정, 일단 모으는 중)`);
+    }
+
+    let sariToastTimer;
+    function showSariToast(msg) {
+      const toast = document.getElementById('sariToast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(sariToastTimer);
+      sariToastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2600);
     }
 
     function addReaction(postId, type) {
