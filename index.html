@@ -355,6 +355,20 @@
       { name: "긴 생머리", svg: `<path d="M72 146 L72 78 C72 38, 168 38, 168 78 L168 146 L154 146 L156 80 C154 58, 138 54, 120 56 C102 54, 86 58, 84 80 L86 146 Z" fill="#111"/>` }
     ];
 
+    function buildPigSvg(isFemale) {
+      const collarAcc = isFemale
+        ? `<path d="M112 154 L120 158 L112 162 Z M128 154 L120 158 L128 162 Z" fill="#f43f5e" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="120" cy="158" r="2.8" fill="#fb7185" stroke="#111" stroke-width="1.8"/>`
+        : `<polygon points="116,147 124,147 122,155 125,172 120,178 115,172 118,155" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`;
+      return `
+        <path d="M100 146 C94 164, 80 184, 84 206 C86 222, 95 232, 102 234 L100 248 L106 244 L111 248 L113 236 Q120 238 127 236 L129 248 L134 244 L140 248 L138 234 C145 232, 154 222, 156 206 C160 184, 146 164, 140 146 Z" fill="#fecdd3" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>
+        <path d="M84 218 C72 222, 68 210, 76 206 C82 204, 84 212, 78 214" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <path d="M98 176 Q108 186 116 178 M124 178 Q132 186 142 176" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M92 198 Q112 190 128 196 Q140 200 148 194" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M116 214 L124 222 M124 214 L116 222" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+        ${collarAcc}
+      `;
+    }
+
     function buildMichelinSvg(r1, r2, r3, r4) {
       const ring = (cy, rx, ry) => `
         <ellipse cx="120" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111" stroke-width="3.8"/>
@@ -392,8 +406,8 @@
         },
         {
           name: "통통·동글형",
-          metrics: { shoulderW: 31, armStartY: 170, armStroke: 8, hipY: 228, hipSpread: 18, legSpread: 24, footY: 254, legStroke: 9, headDx: 0, headDy: 0 },
-          svg: buildMichelinSvg(23, 32, 40, 43)
+          metrics: { shoulderW: 23, armStartY: 162, armStroke: 4.5, hipY: 236, hipSpread: 0, legSpread: 0, footY: 248, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          svg: buildPigSvg(false)
         },
         {
           name: "하체 튼실·안정",
@@ -424,8 +438,8 @@
         },
         {
           name: "동글·통통형",
-          metrics: { shoulderW: 29, armStartY: 170, armStroke: 7.5, hipY: 228, hipSpread: 18, legSpread: 24, footY: 254, legStroke: 8.5, headDx: 0, headDy: 0 },
-          svg: buildMichelinSvg(21, 30, 37, 40)
+          metrics: { shoulderW: 23, armStartY: 162, armStroke: 4.2, hipY: 236, hipSpread: 0, legSpread: 0, footY: 248, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          svg: buildPigSvg(true)
         },
         {
           name: "꼬꼬마 단신형",
