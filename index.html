@@ -355,6 +355,14 @@
       { name: "긴 생머리", svg: `<path d="M72 146 L72 78 C72 38, 168 38, 168 78 L168 146 L154 146 L156 80 C154 58, 138 54, 120 56 C102 54, 86 58, 84 80 L86 146 Z" fill="#111"/>` }
     ];
 
+    function buildMichelinSvg(r1, r2, r3, r4) {
+      const ring = (cy, rx, ry) => `
+        <ellipse cx="120" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff" stroke="#111" stroke-width="3.8"/>
+        <path d="M${120 - rx + 7} ${cy + ry - 5} Q120 ${cy + ry + 1} ${120 + rx - 7} ${cy + ry - 5}" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+      `;
+      return ring(215, r4, 14) + ring(194, r3, 15) + ring(174, r2, 13) + ring(157, r1, 11);
+    }
+
     const BODY_BY_GENDER = {
       M: [
         {
@@ -384,8 +392,8 @@
         },
         {
           name: "통통·동글형",
-          metrics: { shoulderW: 28, armStartY: 162, armStroke: 8, hipY: 224, hipSpread: 18, legSpread: 24, footY: 252, legStroke: 9, headDx: 0, headDy: 0 },
-          svg: `<ellipse cx="120" cy="212" rx="34" ry="14" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="194" rx="38" ry="15" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="176" rx="34" ry="14" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="158" rx="28" ry="12" fill="#fff" stroke="#111" stroke-width="3.8"/>`
+          metrics: { shoulderW: 31, armStartY: 170, armStroke: 8, hipY: 228, hipSpread: 18, legSpread: 24, footY: 254, legStroke: 9, headDx: 0, headDy: 0 },
+          svg: buildMichelinSvg(23, 32, 40, 43)
         },
         {
           name: "하체 튼실·안정",
@@ -416,8 +424,8 @@
         },
         {
           name: "동글·통통형",
-          metrics: { shoulderW: 26, armStartY: 162, armStroke: 7.5, hipY: 224, hipSpread: 18, legSpread: 24, footY: 252, legStroke: 8.5, headDx: 0, headDy: 0 },
-          svg: `<ellipse cx="120" cy="212" rx="33" ry="14" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="194" rx="36" ry="15" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="176" rx="31" ry="14" fill="#fff" stroke="#111" stroke-width="3.8"/><ellipse cx="120" cy="158" rx="26" ry="12" fill="#fff" stroke="#111" stroke-width="3.8"/>`
+          metrics: { shoulderW: 29, armStartY: 170, armStroke: 7.5, hipY: 228, hipSpread: 18, legSpread: 24, footY: 254, legStroke: 8.5, headDx: 0, headDy: 0 },
+          svg: buildMichelinSvg(21, 30, 37, 40)
         },
         {
           name: "꼬꼬마 단신형",
