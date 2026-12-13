@@ -415,7 +415,7 @@
         },
         {
           name: "통통·동글형",
-          metrics: { shoulderW: 19, armStartY: 158, armStroke: 4.5, armFill: "#ffc2c9", hipY: 240, hipSpread: 0, legSpread: 0, footY: 254, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          metrics: { shoulderW: 23, armStartY: 158, armStroke: 4.5, armFill: "#ffc2c9", hipY: 240, hipSpread: 0, legSpread: 0, footY: 254, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
           svg: buildPigSvg(false)
         },
         {
@@ -447,7 +447,7 @@
         },
         {
           name: "동글·통통형",
-          metrics: { shoulderW: 19, armStartY: 158, armStroke: 4.5, armFill: "#ffc2c9", hipY: 240, hipSpread: 0, legSpread: 0, footY: 254, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          metrics: { shoulderW: 23, armStartY: 158, armStroke: 4.5, armFill: "#ffc2c9", hipY: 240, hipSpread: 0, legSpread: 0, footY: 254, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
           svg: buildPigSvg(true)
         },
         {
@@ -574,22 +574,28 @@
         <line x1="${120 - m.hipSpread}" y1="${m.hipY}" x2="${120 - m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
         <line x1="${120 + m.hipSpread}" y1="${m.hipY}" x2="${120 + m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
       `;
-      const drawArm = (d, extra = '') => m.armFill
-        ? `<path d="${d}" fill="none" stroke="#111" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${m.armFill}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>${extra}`
-        : `<path d="${d}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>${extra}`;
+      const drawArm = (d, sx, sy0, extra = '') => m.armFill
+        ? `<path d="${d}" fill="none" stroke="#111" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${m.armFill}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${sx}" cy="${sy0}" r="5" fill="${m.armFill}"/>${extra}`
+        : `<path d="${d}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round" stroke-linejoin="round"/>${extra}`;
+      const handFill = m.armFill || '#fff';
       let arms = '';
       if (poseIdx === 0) {
-        arms = drawArm(`M${lx} ${sy} L${lx - 26} ${sy + 22} L${lx - 18} ${sy + 42}`)
-          + drawArm(`M${rx} ${sy} L${rx + 36} ${sy - 10} L${rx + 62} ${sy - 10}`, `<circle cx="${rx + 36}" cy="${sy - 7}" r="6" fill="${m.armFill || '#fff'}" stroke="#111" stroke-width="2.5"/>`);
+        const hx = rx + 42;
+        const hy = sy - 4;
+        const pointHand = `
+          <path d="M${hx - 2} ${hy - 4} L${hx + 18} ${hy - 4} Q${hx + 22} ${hy - 1} ${hx + 18} ${hy + 2} L${hx + 4} ${hy + 2} Q${hx + 6} ${hy + 9} ${hx - 4} ${hy + 8} Q${hx - 10} ${hy + 6} ${hx - 8} ${hy - 2} Z" fill="${handFill}" stroke="#111" stroke-width="3" stroke-linejoin="round"/>
+        `;
+        arms = drawArm(`M${lx} ${sy} L${lx - 26} ${sy + 24} L${lx - 14} ${sy + 40}`, lx, sy)
+          + drawArm(`M${rx} ${sy} L${hx} ${hy}`, rx, sy, pointHand);
       } else if (poseIdx === 1) {
-        arms = drawArm(`M${lx} ${sy} L${lx - 18} ${sy + 24} L${120 - 12} ${sy + 42}`)
-          + drawArm(`M${rx} ${sy} L${rx + 18} ${sy + 24} L${120 + 12} ${sy + 42}`);
+        arms = drawArm(`M${lx} ${sy} L${lx - 20} ${sy + 24} L${120 - 12} ${sy + 42}`, lx, sy)
+          + drawArm(`M${rx} ${sy} L${rx + 20} ${sy + 24} L${120 + 12} ${sy + 42}`, rx, sy);
       } else if (poseIdx === 2) {
-        arms = drawArm(`M${lx} ${sy} L${lx - 12} ${sy + 20} L${rx + 6} ${sy + 20}`)
-          + drawArm(`M${rx} ${sy} L${rx + 12} ${sy + 20} L${lx - 6} ${sy + 27}`);
+        arms = drawArm(`M${lx} ${sy} L${lx - 14} ${sy + 22} L${rx + 6} ${sy + 22}`, lx, sy)
+          + drawArm(`M${rx} ${sy} L${rx + 14} ${sy + 22} L${lx - 6} ${sy + 29}`, rx, sy);
       } else {
-        arms = drawArm(`M${lx} ${sy} L${lx - 28} ${sy - 34}`)
-          + drawArm(`M${rx} ${sy} L${rx + 28} ${sy - 34}`);
+        arms = drawArm(`M${lx} ${sy} L${lx - 26} ${sy - 32}`, lx, sy)
+          + drawArm(`M${rx} ${sy} L${rx + 26} ${sy - 32}`, rx, sy);
       }
       return legs + arms;
     }
