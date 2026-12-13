@@ -127,7 +127,7 @@
             <!-- 몸통 (졸라맨 스타일 + 자세) -->
             <g id="layer-pose"></g>
             <!-- 얼굴 윤곽 -->
-            <ellipse cx="120" cy="95" rx="44" ry="50" fill="#fff" stroke="#111" stroke-width="4.5"/>
+            <g id="layer-face"></g>
             <!-- 헤어스타일 -->
             <g id="layer-hair"></g>
             <!-- 눈 & 눈썹 -->
@@ -172,6 +172,11 @@
           </div>
 
           <div class="space-y-3 text-sm">
+            <!-- 얼굴형 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">얼굴형</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-face"></div>
+            </div>
             <!-- 헤어 -->
             <div>
               <label class="font-bold text-xs text-neutral-600 block mb-1">머리숱 / 헤어라인</label>
@@ -255,6 +260,16 @@
 
     // 2. 캐릭터 파츠 SVG 데이터 (졸라맨 B급 감성)
     const PARTS = {
+      face: [
+        { name: "각진 사각턱", svg: `<path d="M 76 64 Q 120 42 164 64 L 166 130 L 146 146 L 94 146 L 74 130 Z" fill="#fff" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>` },
+        { name: "땅콩형/울퉁불퉁", svg: `<path d="M 76 74 C 72 50, 168 50, 164 74 C 172 86, 158 98, 162 110 C 168 128, 146 148, 120 144 C 94 148, 72 128, 78 110 C 82 98, 68 86, 76 74 Z" fill="#fff" stroke="#111" stroke-width="4.5"/>` },
+        { name: "역삼각형 뾰족턱", svg: `<path d="M 74 72 C 74 44, 166 44, 166 72 C 166 102, 138 134, 120 152 C 102 134, 74 102, 74 72 Z" fill="#fff" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>` },
+        { name: "넙적한 달덩이", svg: `<ellipse cx="120" cy="96" rx="54" ry="46" fill="#fff" stroke="#111" stroke-width="4.5"/>` },
+        { name: "길쭉한 말상", svg: `<ellipse cx="120" cy="98" rx="38" ry="56" fill="#fff" stroke="#111" stroke-width="4.5"/>` },
+        { name: "이중턱 일체형", svg: `<path d="M 78 78 C 78 44, 162 44, 162 78 C 162 104, 156 122, 160 154 L 80 154 C 84 122, 78 104, 78 78 Z" fill="#fff" stroke="#111" stroke-width="4.5"/><path d="M 94 137 Q 120 147 146 137" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>` },
+        { name: "호빵형 빵빵턱", svg: `<path d="M 80 76 C 80 44, 160 44, 160 76 C 176 92, 178 130, 152 142 C 134 148, 106 148, 88 142 C 62 130, 64 92, 80 76 Z" fill="#fff" stroke="#111" stroke-width="4.5"/>` },
+        { name: "찌그러진 비대칭", svg: `<path d="M 76 78 C 74 48, 156 42, 164 68 C 172 94, 154 128, 134 144 C 110 152, 72 138, 72 110 C 72 96, 77 88, 76 78 Z" fill="#fff" stroke="#111" stroke-width="4.5"/>` }
+      ],
       hair: [
         { name: "3가닥 탈모", svg: `<path d="M108 46 Q102 30 95 36 M120 45 Q120 26 125 32 M132 46 Q140 30 145 38" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>` },
         { name: "M자 휑함", svg: `<path d="M78 80 C78 45, 105 55, 120 68 C135 55, 162 45, 162 80 C162 40, 78 40, 78 80 Z" fill="#111"/>` },
@@ -340,6 +355,7 @@
     };
 
     let state = {
+      face: 0,
       hair: 0,
       eyes: 0,
       glasses: 1,
@@ -356,7 +372,7 @@
         target: "김팀장",
         comment: "김팀장은 오늘도 입으로 똥을 싸는구나",
         hits: 42,
-        parts: { hair: 0, eyes: 0, glasses: 2, mouth: 1, pose: 0 },
+        parts: { face: 0, hair: 0, eyes: 0, glasses: 2, mouth: 1, pose: 0 },
         likes: { angry: 18, lol: 29, same: 14 },
         time: "방금 전"
       },
@@ -365,7 +381,7 @@
         target: "진상손님",
         comment: "본인이 잘못해놓고 왜 나한테 소리를 지르세요? 뿅망치 100대 적립",
         hits: 108,
-        parts: { hair: 2, eyes: 3, glasses: 0, mouth: 0, pose: 2 },
+        parts: { face: 6, hair: 2, eyes: 3, glasses: 0, mouth: 0, pose: 2 },
         likes: { angry: 34, lol: 41, same: 27 },
         time: "12분 전"
       }
@@ -451,9 +467,10 @@
     }
 
     function buildCharacterInnerSvg(p, isDamaged) {
+      const faceSvg = (PARTS.face[p.face ?? 0] || PARTS.face[0]).svg;
       return `
         <g>${PARTS.pose[p.pose].svg}</g>
-        <ellipse cx="120" cy="95" rx="44" ry="50" fill="#fff" stroke="#111" stroke-width="4.5"/>
+        <g>${faceSvg}</g>
         <g>${PARTS.hair[p.hair].svg}</g>
         <g>${PARTS.eyes[p.eyes].svg}</g>
         <g>${PARTS.glasses[p.glasses].svg}</g>
@@ -469,6 +486,7 @@
 
     function renderCharacter() {
       document.getElementById('layer-pose').innerHTML = PARTS.pose[state.pose].svg;
+      document.getElementById('layer-face').innerHTML = PARTS.face[state.face].svg;
       document.getElementById('layer-hair').innerHTML = PARTS.hair[state.hair].svg;
       document.getElementById('layer-eyes').innerHTML = PARTS.eyes[state.eyes].svg;
       document.getElementById('layer-glasses').innerHTML = PARTS.glasses[state.glasses].svg;
@@ -576,6 +594,7 @@
         comment,
         hits: state.hits,
         parts: {
+          face: state.face,
           hair: state.hair,
           eyes: state.eyes,
           glasses: state.glasses,
