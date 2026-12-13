@@ -431,7 +431,7 @@
       ],
       F: [
         {
-          name: "아담·슬림형",
+          name: "꼬꼬마 단신형",
           metrics: { shoulderW: 13, armStartY: 172, armStroke: 3, hipY: 212, hipSpread: 11, legSpread: 14, footY: 234, legStroke: 3, headDx: 0, headDy: 20 },
           svg: `<path d="M105 166 L135 166 L135 188 L105 188 Z" fill="#fef08a" stroke="#111" stroke-width="3.2" stroke-linejoin="round"/><path d="M105 188 L135 188 L146 212 Q120 216 94 212 Z" fill="#fbcfe8" stroke="#111" stroke-width="3.2" stroke-linejoin="round"/><path d="M111 166 Q116 173 120 168 Q124 173 129 166" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="120" cy="174" r="2.5" fill="#f43f5e" stroke="#111" stroke-width="1.2"/>`
         },
@@ -451,24 +451,9 @@
           svg: buildPigSvg(true)
         },
         {
-          name: "꼬꼬마 단신형",
-          metrics: { shoulderW: 15, armStartY: 168, armStroke: 3.8, hipY: 212, hipSpread: 14, legSpread: 18, footY: 236, legStroke: 3.8, headDx: 0, headDy: 14 },
-          svg: `<path d="M104 162 L136 162 L142 212 Q120 216 98 212 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
-        },
-        {
-          name: "어깨 뽕·각진",
-          metrics: { shoulderW: 40, armStartY: 150, armStroke: 4.5, hipY: 222, hipSpread: 13, legSpread: 18, footY: 254, legStroke: 3.5, headDx: 0, headDy: 0 },
-          svg: `<path d="M74 148 L166 148 L128 186 L140 222 L100 222 L112 186 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
-        },
-        {
-          name: "하체 튼실·버티기",
-          metrics: { shoulderW: 13, armStartY: 156, armStroke: 3.5, hipY: 226, hipSpread: 26, legSpread: 30, footY: 254, legStroke: 7, headDx: 0, headDy: 0 },
-          svg: `<path d="M107 152 L133 152 C138 180, 158 202, 154 226 Q120 234 86 226 C82 202, 102 180, 107 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
-        },
-        {
-          name: "꾸부정 축 처진",
-          metrics: { shoulderW: 19, armStartY: 178, armStroke: 3.8, hipY: 222, hipSpread: 13, legSpread: 18, footY: 252, legStroke: 3.8, headDx: 0, headDy: 10 },
-          svg: `<path d="M120 152 C140 154, 146 176, 140 222 L100 222 C94 176, 100 154, 120 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>`
+          name: "몸짱",
+          metrics: { shoulderW: 28, armStartY: 154, armStroke: 5.5, hipY: 222, hipSpread: 13, legSpread: 18, footY: 254, legStroke: 5.5, headDx: 0, headDy: 0 },
+          svg: `<path d="M90 150 Q120 144 150 150 L133 190 L138 222 L102 222 L107 190 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M94 151 L146 151 L140 172 L100 172 Z" fill="#111"/><path d="M120 176 L120 202 M112 183 L128 183 M112 192 L128 192" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><path d="M104 205 L136 205 L138 222 L123 222 L120 214 L117 222 L102 222 Z" fill="#38bdf8" stroke="#111" stroke-width="2.8" stroke-linejoin="round"/>`
         }
       ]
     };
@@ -622,6 +607,7 @@
 
     function setGender(g) {
       state.gender = g;
+      if (state.body >= getBodyParts(g).length) state.body = 0;
       document.getElementById('gender-M').className = `px-2 py-1 border-r-2 border-black transition ${g === 'M' ? 'bg-sky-200' : 'bg-white hover:bg-sky-50'}`;
       document.getElementById('gender-F').className = `px-2 py-1 transition ${g === 'F' ? 'bg-pink-200' : 'bg-white hover:bg-pink-50'}`;
       renderOptionButtons();
