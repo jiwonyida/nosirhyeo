@@ -364,8 +364,8 @@
         },
         {
           name: "멸치/장대형",
-          metrics: { shoulderW: 14, armStartY: 156, armStroke: 2.5, hipY: 226, hipSpread: 6, legSpread: 14, footY: 258, legStroke: 2.5, headDx: 0, headDy: -4 },
-          svg: `<path d="M106 154 L134 154 L125 226 L115 226 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M112 172 L128 172 M113 184 L127 184" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>`
+          metrics: { shoulderW: 9, armStartY: 162, armStroke: 2.2, hipY: 226, hipSpread: 0, legSpread: 0, footY: 252, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          svg: `<path d="M113 144 C107 166, 109 196, 117 228 L106 250 L120 240 L134 250 L123 228 C131 196, 133 166, 127 144 Z" fill="#e5e7eb" stroke="#111" stroke-width="3.2" stroke-linejoin="round"/><path d="M113 160 Q120 165 127 160" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/><line x1="120" y1="168" x2="120" y2="226" stroke="#111" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M115 180 L125 180 M115 192 L125 192 M116 204 L124 204" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>`
         },
         {
           name: "거북목/새우등",
@@ -539,7 +539,7 @@
       const sy = m.armStartY;
       const aw = m.armStroke;
       const lw = m.legStroke;
-      const legs = `
+      const legs = m.noLegs ? '' : `
         <line x1="${120 - m.hipSpread}" y1="${m.hipY}" x2="${120 - m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
         <line x1="${120 + m.hipSpread}" y1="${m.hipY}" x2="${120 + m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
       `;
