@@ -130,7 +130,8 @@
           
           <!-- 동적 생성 SVG 캐릭터 -->
           <svg id="characterSvg" viewBox="0 0 240 260" class="w-56 h-60 transition-transform">
-            <!-- 몸통 (졸라맨 스타일 + 자세) -->
+            <!-- 체형 & 몸통 (졸라맨 스타일 + 자세) -->
+            <g id="layer-body"></g>
             <g id="layer-pose"></g>
             <!-- 얼굴 윤곽 -->
             <g id="layer-face"></g>
@@ -182,6 +183,11 @@
             <div>
               <label class="font-bold text-xs text-neutral-600 block mb-1">얼굴형</label>
               <div class="grid grid-cols-4 gap-1.5" id="opt-face"></div>
+            </div>
+            <!-- 체형 (남/여 맞춤) -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">체형 (남/여 맞춤)</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-body"></div>
             </div>
             <!-- 헤어 -->
             <div>
@@ -367,9 +373,33 @@
       { name: "긴 생머리", svg: `<path d="M72 146 L72 78 C72 38, 168 38, 168 78 L168 146 L154 146 L156 80 C154 58, 138 54, 120 56 C102 54, 86 58, 84 80 L86 146 Z" fill="#111"/>` }
     ];
 
+    const BODY_BY_GENDER = {
+      M: [
+        { name: "올챙이배", svg: `<ellipse cx="120" cy="196" rx="30" ry="27" fill="#fff" stroke="#111" stroke-width="4"/><path d="M114 202 Q120 207 126 202" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>` },
+        { name: "멸치/장대형", svg: `<line x1="98" y1="158" x2="142" y2="158" stroke="#111" stroke-width="4" stroke-linecap="round"/><rect x="116" y="145" width="8" height="82" fill="#fff" stroke="#111" stroke-width="3"/>` },
+        { name: "거북목/새우등", svg: `<path d="M120 144 Q152 162 142 200 Q134 222 120 226 L108 222 Q118 186 106 154 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "어깨 깡패", svg: `<polygon points="74,152 166,152 134,218 106,218" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "아담·슬림형", svg: `<polygon points="104,154 136,154 128,218 112,218" fill="#fff" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>` },
+        { name: "통통·동글형", svg: `<ellipse cx="120" cy="188" rx="34" ry="35" fill="#fff" stroke="#111" stroke-width="4"/>` },
+        { name: "하체 튼실·안정", svg: `<path d="M108 152 L132 152 L152 224 Q120 232 88 224 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "꾸부정 한숨형", svg: `<path d="M120 148 L156 174 L144 222 L96 222 L84 174 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>` }
+      ],
+      F: [
+        { name: "아담·슬림형", svg: `<polygon points="106,154 134,154 126,186 140,224 100,224 114,186" fill="#fff" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>` },
+        { name: "가시·젓가락형", svg: `<line x1="100" y1="158" x2="140" y2="158" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><rect x="117" y="145" width="6" height="84" fill="#fff" stroke="#111" stroke-width="2.8"/>` },
+        { name: "거북목·새우등", svg: `<path d="M120 144 Q150 162 140 198 L146 224 L98 224 L110 188 Q112 166 106 154 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "동글·통통형", svg: `<ellipse cx="120" cy="188" rx="32" ry="33" fill="#fff" stroke="#111" stroke-width="4"/>` },
+        { name: "꼬꼬마 단신형", svg: `<polygon points="104,150 136,150 144,194 96,194" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "어깨 뽕·각진", svg: `<polygon points="72,150 168,150 130,192 140,224 100,224 110,192" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "하체 튼실·버티기", svg: `<path d="M108 152 L132 152 L156 226 Q120 234 84 226 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
+        { name: "꾸부정 축 처진", svg: `<path d="M120 148 L154 174 L142 222 L98 222 L86 174 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>` }
+      ]
+    };
+
     let state = {
       gender: 'M',
       face: 0,
+      body: 0,
       hair: 0,
       eyes: 0,
       glasses: 1,
@@ -453,10 +483,12 @@
       return gender === 'F' ? FEMALE_HAIR : PARTS.hair;
     }
 
-    function buildPoseSvg(poseIdx, gender) {
-      const base = PARTS.pose[poseIdx].svg;
-      if (gender !== 'F') return base;
-      return base + `<polygon points="120,185 98,225 142,225" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`;
+    function getBodyParts(gender) {
+      return gender === 'F' ? BODY_BY_GENDER.F : BODY_BY_GENDER.M;
+    }
+
+    function buildPoseSvg(poseIdx) {
+      return PARTS.pose[poseIdx].svg;
     }
 
     function setGender(g) {
@@ -469,9 +501,12 @@
 
     // 파츠 선택 버튼 렌더링
     function renderOptionButtons() {
-      Object.keys(PARTS).forEach(category => {
+      const categories = ['face', 'body', 'hair', 'eyes', 'glasses', 'mouth', 'pose'];
+      categories.forEach(category => {
         const container = document.getElementById(`opt-${category}`);
-        const list = category === 'hair' ? getHairParts(state.gender) : PARTS[category];
+        const list = category === 'hair' ? getHairParts(state.gender)
+          : category === 'body' ? getBodyParts(state.gender)
+          : PARTS[category];
         container.innerHTML = list.map((item, idx) => `
           <button onclick="setPart('${category}', ${idx})" 
             class="py-1.5 px-1 rounded border-2 text-xs font-bold truncate transition
@@ -489,8 +524,11 @@
     }
 
     function randomizeParts() {
-      Object.keys(PARTS).forEach(cat => {
-        state[cat] = Math.floor(Math.random() * PARTS[cat].length);
+      ['face', 'body', 'hair', 'eyes', 'glasses', 'mouth', 'pose'].forEach(cat => {
+        const list = cat === 'hair' ? getHairParts(state.gender)
+          : cat === 'body' ? getBodyParts(state.gender)
+          : PARTS[cat];
+        state[cat] = Math.floor(Math.random() * list.length);
       });
       state.hits = 0;
       document.getElementById('hitCount').innerText = 0;
@@ -502,10 +540,13 @@
     function buildCharacterInnerSvg(p, isDamaged) {
       const gender = p.gender || 'M';
       const faceSvg = (PARTS.face[p.face ?? 0] || PARTS.face[0]).svg;
+      const bodyList = getBodyParts(gender);
+      const bodySvg = (bodyList[p.body ?? 0] || bodyList[0]).svg;
       const hairList = getHairParts(gender);
       const hairSvg = (hairList[p.hair] || hairList[0]).svg;
       return `
-        <g>${buildPoseSvg(p.pose, gender)}</g>
+        <g>${bodySvg}</g>
+        <g>${buildPoseSvg(p.pose)}</g>
         <g>${faceSvg}</g>
         <g>${hairSvg}</g>
         <g>${PARTS.eyes[p.eyes].svg}</g>
@@ -522,7 +563,9 @@
 
     function renderCharacter() {
       const hairList = getHairParts(state.gender);
-      document.getElementById('layer-pose').innerHTML = buildPoseSvg(state.pose, state.gender);
+      const bodyList = getBodyParts(state.gender);
+      document.getElementById('layer-body').innerHTML = (bodyList[state.body] || bodyList[0]).svg;
+      document.getElementById('layer-pose').innerHTML = buildPoseSvg(state.pose);
       document.getElementById('layer-face').innerHTML = PARTS.face[state.face].svg;
       document.getElementById('layer-hair').innerHTML = (hairList[state.hair] || hairList[0]).svg;
       document.getElementById('layer-eyes').innerHTML = PARTS.eyes[state.eyes].svg;
@@ -633,6 +676,7 @@
         parts: {
           gender: state.gender,
           face: state.face,
+          body: state.body,
           hair: state.hair,
           eyes: state.eyes,
           glasses: state.glasses,
