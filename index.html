@@ -574,11 +574,8 @@
         const elbowOut = m.armFill ? 36 : 26;
         const handIn = m.armFill ? 21 : 14;
         const handPath = `M${hx - 6} ${hy - 4} L${hx + 18} ${hy - 4} Q${hx + 22} ${hy - 1} ${hx + 18} ${hy + 2} L${hx + 4} ${hy + 2} Q${hx + 6} ${hy + 9} ${hx - 4} ${hy + 8} L${hx - 8} ${hy + 5} Z`;
-        const hipRestCurve = m.isPig
-          ? `<path d="M${lx - handIn - 3} ${sy + 36} Q${lx - handIn + 5} ${sy + 39} ${lx - handIn + 1} ${sy + 46}" fill="none" stroke="#111" stroke-width="3.2" stroke-linecap="round"/>`
-          : '';
         const pointHand = m.isPig
-          ? hipRestCurve
+          ? ''
           : `<path d="${handPath}" fill="${m.armFill || '#fff'}" stroke="#111" stroke-width="3.2" stroke-linejoin="round"/>`;
         return {
           list: [`M${lx} ${sy} L${lx - elbowOut} ${sy + 23} L${lx - handIn} ${sy + 41}`, `M${rx} ${sy} L${hx} ${hy}`],
