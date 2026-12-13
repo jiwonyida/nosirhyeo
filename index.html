@@ -130,25 +130,28 @@
           
           <!-- 동적 생성 SVG 캐릭터 -->
           <svg id="characterSvg" viewBox="0 0 240 260" class="w-56 h-60 transition-transform">
-            <!-- 체형 & 몸통 (졸라맨 스타일 + 자세) -->
+            <!-- 체형 & 몸통 (실루엣 + 비율) -->
             <g id="layer-body"></g>
             <g id="layer-pose"></g>
-            <!-- 얼굴 윤곽 -->
-            <g id="layer-face"></g>
-            <!-- 헤어스타일 -->
-            <g id="layer-hair"></g>
-            <!-- 눈 & 눈썹 -->
-            <g id="layer-eyes"></g>
-            <!-- 안경 -->
-            <g id="layer-glasses"></g>
-            <!-- 입 & 표정 -->
-            <g id="layer-mouth"></g>
-            <!-- 맞았을 때 멍/혹/눈물 이펙트 -->
-            <g id="layer-damage" class="hidden">
-              <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
-              <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
-              <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
-              <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
+            <!-- 머리 그룹 (거북목/단신 등 체형별 위치 보정) -->
+            <g id="head-group">
+              <!-- 얼굴 윤곽 -->
+              <g id="layer-face"></g>
+              <!-- 헤어스타일 -->
+              <g id="layer-hair"></g>
+              <!-- 눈 & 눈썹 -->
+              <g id="layer-eyes"></g>
+              <!-- 안경 -->
+              <g id="layer-glasses"></g>
+              <!-- 입 & 표정 -->
+              <g id="layer-mouth"></g>
+              <!-- 맞았을 때 멍/혹/눈물 이펙트 -->
+              <g id="layer-damage" class="hidden">
+                <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
+                <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
+                <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
+                <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
+              </g>
             </g>
           </svg>
 
@@ -338,31 +341,10 @@
           <path d="M98 112 Q92 122 96 130 M142 112 Q148 122 144 130" fill="none" stroke="#111" stroke-width="2"/>` }
       ],
       pose: [
-        { name: "삿대질 시전", svg: `
-          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="95" y2="255" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="145" y2="255" stroke="#111" stroke-width="5"/>
-          <path d="M120 165 L75 185 L85 205" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-          <path d="M120 165 L175 155 L205 155" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="175" cy="158" r="7" fill="#fff" stroke="#111" stroke-width="3"/>` },
-        { name: "뒷짐 꼰대자세", svg: `
-          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="100" y2="255" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="140" y2="255" stroke="#111" stroke-width="5"/>
-          <path d="M120 165 L85 190 L105 210" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-          <path d="M120 165 L155 190 L135 210" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` },
-        { name: "팔짱 끼고 한숨", svg: `
-          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="98" y2="255" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="142" y2="255" stroke="#111" stroke-width="5"/>
-          <path d="M120 165 L82 185 L152 185" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-          <path d="M120 165 L158 185 L88 192" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` },
-        { name: "두 손 번쩍 뻔뻔", svg: `
-          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="95" y2="255" stroke="#111" stroke-width="5"/>
-          <line x1="120" y1="225" x2="145" y2="255" stroke="#111" stroke-width="5"/>
-          <path d="M120 170 L75 135" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
-          <path d="M120 170 L165 135" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` }
+        { name: "삿대질 시전" },
+        { name: "뒷짐 꼰대자세" },
+        { name: "팔짱 끼고 한숨" },
+        { name: "두 손 번쩍 뻔뻔" }
       ]
     };
 
@@ -375,24 +357,88 @@
 
     const BODY_BY_GENDER = {
       M: [
-        { name: "올챙이배", svg: `<ellipse cx="120" cy="196" rx="30" ry="27" fill="#fff" stroke="#111" stroke-width="4"/><path d="M114 202 Q120 207 126 202" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>` },
-        { name: "멸치/장대형", svg: `<line x1="98" y1="158" x2="142" y2="158" stroke="#111" stroke-width="4" stroke-linecap="round"/><rect x="116" y="145" width="8" height="82" fill="#fff" stroke="#111" stroke-width="3"/>` },
-        { name: "거북목/새우등", svg: `<path d="M120 144 Q152 162 142 200 Q134 222 120 226 L108 222 Q118 186 106 154 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "어깨 깡패", svg: `<polygon points="74,152 166,152 134,218 106,218" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "아담·슬림형", svg: `<polygon points="104,154 136,154 128,218 112,218" fill="#fff" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>` },
-        { name: "통통·동글형", svg: `<ellipse cx="120" cy="188" rx="34" ry="35" fill="#fff" stroke="#111" stroke-width="4"/>` },
-        { name: "하체 튼실·안정", svg: `<path d="M108 152 L132 152 L152 224 Q120 232 88 224 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "꾸부정 한숨형", svg: `<path d="M120 148 L156 174 L144 222 L96 222 L84 174 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>` }
+        {
+          name: "올챙이배",
+          metrics: { shoulderW: 14, armStartY: 160, armStroke: 3.5, hipY: 222, hipSpread: 12, legSpread: 20, footY: 254, legStroke: 3.5, headDx: 0, headDy: 0 },
+          svg: `<path d="M106 146 C102 162, 82 178, 86 204 C90 222, 150 222, 154 204 C158 178, 138 162, 134 146 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M114 202 Q120 207 126 202" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>`
+        },
+        {
+          name: "멸치/장대형",
+          metrics: { shoulderW: 14, armStartY: 156, armStroke: 2.5, hipY: 226, hipSpread: 6, legSpread: 14, footY: 258, legStroke: 2.5, headDx: 0, headDy: -4 },
+          svg: `<path d="M106 154 L134 154 L125 226 L115 226 Z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M112 172 L128 172 M113 184 L127 184" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>`
+        },
+        {
+          name: "거북목/새우등",
+          metrics: { shoulderW: 16, armStartY: 166, armStroke: 4.5, hipY: 224, hipSpread: 12, legSpread: 22, footY: 254, legStroke: 4.5, headDx: -14, headDy: 10 },
+          svg: `<path d="M102 150 C138 148, 156 174, 146 206 C140 222, 114 226, 108 222 C118 194, 112 170, 96 158 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "어깨 깡패",
+          metrics: { shoulderW: 42, armStartY: 152, armStroke: 6, hipY: 220, hipSpread: 10, legSpread: 18, footY: 254, legStroke: 3.5, headDx: 0, headDy: 0 },
+          svg: `<path d="M74 152 C74 142, 166 142, 166 152 L132 220 L108 220 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><path d="M98 174 Q120 182 142 174" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`
+        },
+        {
+          name: "아담·슬림형",
+          metrics: { shoulderW: 15, armStartY: 158, armStroke: 3.2, hipY: 218, hipSpread: 9, legSpread: 16, footY: 248, legStroke: 3.2, headDx: 0, headDy: 4 },
+          svg: `<path d="M105 156 Q120 150 135 156 L128 218 L112 218 Z" fill="#fff" stroke="#111" stroke-width="3.5" stroke-linejoin="round"/>`
+        },
+        {
+          name: "통통·동글형",
+          metrics: { shoulderW: 26, armStartY: 166, armStroke: 6.5, hipY: 222, hipSpread: 18, legSpread: 26, footY: 252, legStroke: 6.5, headDx: 0, headDy: 2 },
+          svg: `<ellipse cx="120" cy="186" rx="34" ry="38" fill="#fff" stroke="#111" stroke-width="4"/>`
+        },
+        {
+          name: "하체 튼실·안정",
+          metrics: { shoulderW: 14, armStartY: 158, armStroke: 4, hipY: 226, hipSpread: 26, legSpread: 32, footY: 254, legStroke: 7.5, headDx: 0, headDy: 0 },
+          svg: `<path d="M106 152 L134 152 C142 182, 158 202, 154 226 Q120 234 86 226 C82 202, 98 182, 106 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "꾸부정 한숨형",
+          metrics: { shoulderW: 20, armStartY: 178, armStroke: 4, hipY: 224, hipSpread: 12, legSpread: 18, footY: 254, legStroke: 4, headDx: 0, headDy: 10 },
+          svg: `<path d="M120 152 C142 154, 148 176, 142 222 L98 222 C92 176, 98 154, 120 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>`
+        }
       ],
       F: [
-        { name: "아담·슬림형", svg: `<polygon points="106,154 134,154 126,186 140,224 100,224 114,186" fill="#fff" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>` },
-        { name: "가시·젓가락형", svg: `<line x1="100" y1="158" x2="140" y2="158" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><rect x="117" y="145" width="6" height="84" fill="#fff" stroke="#111" stroke-width="2.8"/>` },
-        { name: "거북목·새우등", svg: `<path d="M120 144 Q150 162 140 198 L146 224 L98 224 L110 188 Q112 166 106 154 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "동글·통통형", svg: `<ellipse cx="120" cy="188" rx="32" ry="33" fill="#fff" stroke="#111" stroke-width="4"/>` },
-        { name: "꼬꼬마 단신형", svg: `<polygon points="104,150 136,150 144,194 96,194" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "어깨 뽕·각진", svg: `<polygon points="72,150 168,150 130,192 140,224 100,224 110,192" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "하체 튼실·버티기", svg: `<path d="M108 152 L132 152 L156 226 Q120 234 84 226 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>` },
-        { name: "꾸부정 축 처진", svg: `<path d="M120 148 L154 174 L142 222 L98 222 L86 174 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>` }
+        {
+          name: "아담·슬림형",
+          metrics: { shoulderW: 14, armStartY: 156, armStroke: 3.2, hipY: 222, hipSpread: 14, legSpread: 16, footY: 252, legStroke: 3.2, headDx: 0, headDy: 2 },
+          svg: `<path d="M106 154 L134 154 Q126 178 140 222 Q120 226 100 222 Q114 178 106 154 Z" fill="#fff" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>`
+        },
+        {
+          name: "가시·젓가락형",
+          metrics: { shoulderW: 13, armStartY: 154, armStroke: 2.4, hipY: 226, hipSpread: 7, legSpread: 13, footY: 258, legStroke: 2.4, headDx: 0, headDy: -4 },
+          svg: `<path d="M107 152 L133 152 L125 226 L115 226 Z" fill="#fff" stroke="#111" stroke-width="2.8" stroke-linejoin="round"/>`
+        },
+        {
+          name: "거북목·새우등",
+          metrics: { shoulderW: 16, armStartY: 166, armStroke: 4, hipY: 222, hipSpread: 14, legSpread: 20, footY: 252, legStroke: 4, headDx: -14, headDy: 10 },
+          svg: `<path d="M102 150 C138 148, 152 176, 144 222 L100 222 C110 190, 110 168, 96 158 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "동글·통통형",
+          metrics: { shoulderW: 25, armStartY: 166, armStroke: 6, hipY: 222, hipSpread: 18, legSpread: 24, footY: 252, legStroke: 6, headDx: 0, headDy: 2 },
+          svg: `<ellipse cx="120" cy="186" rx="32" ry="36" fill="#fff" stroke="#111" stroke-width="4"/>`
+        },
+        {
+          name: "꼬꼬마 단신형",
+          metrics: { shoulderW: 15, armStartY: 168, armStroke: 3.8, hipY: 212, hipSpread: 14, legSpread: 18, footY: 236, legStroke: 3.8, headDx: 0, headDy: 14 },
+          svg: `<path d="M104 162 L136 162 L142 212 Q120 216 98 212 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "어깨 뽕·각진",
+          metrics: { shoulderW: 40, armStartY: 150, armStroke: 4.5, hipY: 222, hipSpread: 13, legSpread: 18, footY: 254, legStroke: 3.5, headDx: 0, headDy: 0 },
+          svg: `<path d="M74 148 L166 148 L128 186 L140 222 L100 222 L112 186 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "하체 튼실·버티기",
+          metrics: { shoulderW: 13, armStartY: 156, armStroke: 3.5, hipY: 226, hipSpread: 26, legSpread: 30, footY: 254, legStroke: 7, headDx: 0, headDy: 0 },
+          svg: `<path d="M107 152 L133 152 C138 180, 158 202, 154 226 Q120 234 86 226 C82 202, 102 180, 107 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>`
+        },
+        {
+          name: "꾸부정 축 처진",
+          metrics: { shoulderW: 19, armStartY: 178, armStroke: 3.8, hipY: 222, hipSpread: 13, legSpread: 18, footY: 252, legStroke: 3.8, headDx: 0, headDy: 10 },
+          svg: `<path d="M120 152 C140 154, 146 176, 140 222 L100 222 C94 176, 100 154, 120 152 Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/><text x="150" y="156" font-size="16">💨</text>`
+        }
       ]
     };
 
@@ -487,8 +533,36 @@
       return gender === 'F' ? BODY_BY_GENDER.F : BODY_BY_GENDER.M;
     }
 
-    function buildPoseSvg(poseIdx) {
-      return PARTS.pose[poseIdx].svg;
+    function buildPoseSvg(poseIdx, m) {
+      const lx = 120 - m.shoulderW;
+      const rx = 120 + m.shoulderW;
+      const sy = m.armStartY;
+      const aw = m.armStroke;
+      const lw = m.legStroke;
+      const legs = `
+        <line x1="${120 - m.hipSpread}" y1="${m.hipY}" x2="${120 - m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
+        <line x1="${120 + m.hipSpread}" y1="${m.hipY}" x2="${120 + m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
+      `;
+      let arms = '';
+      if (poseIdx === 0) {
+        arms = `
+          <path d="M${lx} ${sy} L${lx - 26} ${sy + 22} L${lx - 18} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
+          <path d="M${rx} ${sy} L${rx + 36} ${sy - 10} L${rx + 62} ${sy - 10}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
+          <circle cx="${rx + 36}" cy="${sy - 7}" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/>`;
+      } else if (poseIdx === 1) {
+        arms = `
+          <path d="M${lx} ${sy} L${lx - 18} ${sy + 24} L${120 - 12} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
+          <path d="M${rx} ${sy} L${rx + 18} ${sy + 24} L${120 + 12} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+      } else if (poseIdx === 2) {
+        arms = `
+          <path d="M${lx} ${sy} L${lx - 12} ${sy + 20} L${rx + 6} ${sy + 20}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
+          <path d="M${rx} ${sy} L${rx + 12} ${sy + 20} L${lx - 6} ${sy + 27}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+      } else {
+        arms = `
+          <path d="M${lx} ${sy} L${lx - 28} ${sy - 34}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
+          <path d="M${rx} ${sy} L${rx + 28} ${sy - 34}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+      }
+      return legs + arms;
     }
 
     function setGender(g) {
@@ -541,31 +615,37 @@
       const gender = p.gender || 'M';
       const faceSvg = (PARTS.face[p.face ?? 0] || PARTS.face[0]).svg;
       const bodyList = getBodyParts(gender);
-      const bodySvg = (bodyList[p.body ?? 0] || bodyList[0]).svg;
+      const bodyItem = bodyList[p.body ?? 0] || bodyList[0];
       const hairList = getHairParts(gender);
       const hairSvg = (hairList[p.hair] || hairList[0]).svg;
+      const m = bodyItem.metrics;
       return `
-        <g>${bodySvg}</g>
-        <g>${buildPoseSvg(p.pose)}</g>
-        <g>${faceSvg}</g>
-        <g>${hairSvg}</g>
-        <g>${PARTS.eyes[p.eyes].svg}</g>
-        <g>${PARTS.glasses[p.glasses].svg}</g>
-        <g>${PARTS.mouth[p.mouth].svg}</g>
-        ${isDamaged ? `
-          <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
-          <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
-          <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
-          <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
-        ` : ''}
+        <g>${bodyItem.svg}</g>
+        <g>${buildPoseSvg(p.pose, m)}</g>
+        <g transform="translate(${m.headDx}, ${m.headDy})">
+          <g>${faceSvg}</g>
+          <g>${hairSvg}</g>
+          <g>${PARTS.eyes[p.eyes].svg}</g>
+          <g>${PARTS.glasses[p.glasses].svg}</g>
+          <g>${PARTS.mouth[p.mouth].svg}</g>
+          ${isDamaged ? `
+            <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
+            <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
+            <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
+            <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
+          ` : ''}
+        </g>
       `;
     }
 
     function renderCharacter() {
       const hairList = getHairParts(state.gender);
       const bodyList = getBodyParts(state.gender);
-      document.getElementById('layer-body').innerHTML = (bodyList[state.body] || bodyList[0]).svg;
-      document.getElementById('layer-pose').innerHTML = buildPoseSvg(state.pose);
+      const bodyItem = bodyList[state.body] || bodyList[0];
+      const m = bodyItem.metrics;
+      document.getElementById('layer-body').innerHTML = bodyItem.svg;
+      document.getElementById('layer-pose').innerHTML = buildPoseSvg(state.pose, m);
+      document.getElementById('head-group').setAttribute('transform', `translate(${m.headDx}, ${m.headDy})`);
       document.getElementById('layer-face').innerHTML = PARTS.face[state.face].svg;
       document.getElementById('layer-hair').innerHTML = (hairList[state.hair] || hairList[0]).svg;
       document.getElementById('layer-eyes').innerHTML = PARTS.eyes[state.eyes].svg;
