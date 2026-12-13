@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>노싫어요안해요 - 합법적 멘탈 방어소</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f4f1ea;
+      background-image: radial-gradient(#d5d0c5 1px, transparent 1px);
+      background-size: 20px 20px;
+      user-select: none;
+    }
+    .font-meme {
+      font-family: 'Jua', sans-serif;
+    }
+    /* 타격 시 화면 흔들림 애니메이션 */
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-12px, 8px) rotate(-6deg); }
+      40% { transform: translate(12px, -8px) rotate(6deg); }
+      60% { transform: translate(-8px, -6px) rotate(-3deg); }
+      80% { transform: translate(8px, 6px) rotate(3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    .animate-hit {
+      animation: shake 0.25s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    /* B급 스케치 테두리 */
+    .sketch-box {
+      border: 3px solid #1a1a1a;
+      box-shadow: 5px 5px 0px #1a1a1a;
+      border-radius: 14px;
+    }
+    .sketch-btn {
+      border: 2.5px solid #1a1a1a;
+      box-shadow: 3px 3px 0px #1a1a1a;
+      transition: all 0.1s;
+    }
+    .sketch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #1a1a1a;
+    }
+  </style>
+</head>
+<body class="text-neutral-900 pb-20">
+
+  <!-- 인트로 스플래시 모달 (접속 시 랜덤 멘탈 케어 밈) -->
+  <div id="splashModal" class="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-yellow-300 sketch-box max-w-md w-full p-6 text-center relative">
+      <div class="inline-block bg-black text-white text-xs font-bold px-3 py-1 rounded-full mb-3">오늘의 멘탈 방어 주문</div>
+      <!-- 대충 그린 B급 밈 SVG -->
+      <svg viewBox="0 0 200 130" class="w-44 h-28 mx-auto mb-3">
+        <circle cx="100" cy="60" r="38" fill="#fff" stroke="#111" stroke-width="4"/>
+        <!-- 선글라스 -->
+        <rect x="70" y="48" width="26" height="14" fill="#111" rx="2"/>
+        <rect x="104" y="48" width="26" height="14" fill="#111" rx="2"/>
+        <line x1="96" y1="53" x2="104" y2="53" stroke="#111" stroke-width="4"/>
+        <!-- 썩소 -->
+        <path d="M 85 78 Q 105 85 118 72" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+        <!-- 엄지척 손 -->
+        <path d="M 148 75 L 148 52 Q 148 45 155 45 Q 160 45 160 54 L 160 68 L 172 68 Q 178 68 178 75 L 175 95 L 148 95 Z" fill="#fff" stroke="#111" stroke-width="3.5"/>
+      </svg>
+      <p id="splashQuote" class="font-meme text-2xl sm:text-3xl leading-snug mb-5 break-keep">
+        "쩔쩔매지 말고 어쩔어쩔로 살 거야"
+      </p>
+      <button onclick="closeSplash()" class="sketch-btn bg-white hover:bg-neutral-100 font-meme text-xl px-8 py-2.5 rounded-xl w-full">
+        인정! 화풀이하러 가기 👉
+      </button>
+    </div>
+  </div>
+
+  <!-- 헤더 -->
+  <header class="bg-white border-b-4 border-neutral-900 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="bg-red-500 text-white font-meme text-sm px-2 py-0.5 rounded border-2 border-black">NO!</span>
+        <h1 class="font-meme text-2xl sm:text-3xl tracking-tight">노싫어요안해요</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openSplash()" class="sketch-btn bg-yellow-300 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg">
+          💊 멘탈충전
+        </button>
+        <a href="#boardSection" class="sketch-btn bg-neutral-900 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg">
+          🔥 노답노답 게시판
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 pt-6 space-y-10">
+
+    <!-- 상단 배너 (주기적 변경 멘탈 한 줄) -->
+    <div class="bg-white sketch-box p-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <span class="bg-yellow-300 border-2 border-black font-meme text-xs px-2 py-1 rounded shrink-0">오늘의 주문</span>
+        <p id="bannerQuote" class="font-meme text-base sm:text-lg truncate">쩔쩔매지 말고 어쩔어쩔로 살 거야</p>
+      </div>
+      <button onclick="rotateQuote()" class="text-xs font-bold underline shrink-0 text-neutral-600 hover:text-black">다른 말 보기 ↻</button>
+    </div>
+
+    <!-- 섹션 1: 메인 화풀이 놀이터 -->
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      
+      <!-- 왼쪽: 캐릭터 캔버스 & 타격 스테이지 -->
+      <div class="md:col-span-6 bg-white sketch-box p-5 flex flex-col items-center justify-between relative">
+        <div class="w-full flex justify-between items-center mb-2">
+          <input id="targetName" type="text" value="김팀장" maxlength="10" placeholder="별명 입력 (예: 김팀장)" 
+            class="font-meme text-xl border-b-2 border-black focus:outline-none bg-transparent w-36 text-center" />
+          <div class="bg-red-100 border-2 border-red-600 text-red-600 font-meme px-3 py-1 rounded-full text-sm">
+            누적 응징: <span id="hitCount" class="text-lg">0</span>대
+          </div>
+        </div>
+
+        <!-- 타격 영역 (클릭 시 응징) -->
+        <div id="stageArea" onclick="hitCharacter()" class="relative w-full h-72 bg-neutral-50 border-2 border-dashed border-neutral-400 rounded-xl flex items-center justify-center cursor-pointer overflow-hidden my-2 group">
+          <span class="absolute top-2 left-2 text-xs text-neutral-400 font-bold">👆 캐릭터를 마구 클릭/터치하세요!</span>
+          
+          <!-- 동적 생성 SVG 캐릭터 -->
+          <svg id="characterSvg" viewBox="0 0 240 260" class="w-56 h-60 transition-transform">
+            <!-- 몸통 (졸라맨 스타일 + 자세) -->
+            <g id="layer-pose"></g>
+            <!-- 얼굴 윤곽 -->
+            <ellipse cx="120" cy="95" rx="44" ry="50" fill="#fff" stroke="#111" stroke-width="4.5"/>
+            <!-- 헤어스타일 -->
+            <g id="layer-hair"></g>
+            <!-- 눈 & 눈썹 -->
+            <g id="layer-eyes"></g>
+            <!-- 안경 -->
+            <g id="layer-glasses"></g>
+            <!-- 입 & 표정 -->
+            <g id="layer-mouth"></g>
+            <!-- 맞았을 때 멍/혹/눈물 이펙트 -->
+            <g id="layer-damage" class="hidden">
+              <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
+              <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
+              <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
+              <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
+            </g>
+          </svg>
+
+          <!-- 타격 효과 텍스트 & 도구 이펙트 -->
+          <div id="hitEffectOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center hidden">
+            <span id="hitWord" class="font-meme text-5xl text-red-600 drop-shadow-[2px_2px_0px_#000] -rotate-12">찰싹!!</span>
+          </div>
+        </div>
+
+        <!-- 무기(응징 도구) 선택 -->
+        <div class="w-full mt-2">
+          <p class="text-xs font-bold text-neutral-500 mb-1.5">응징 도구 선택</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="selectWeapon('slipper', '짝!!')" id="wp-slipper" class="weapon-btn sketch-btn bg-yellow-300 py-2 rounded-lg text-center font-bold text-xs">🩴 대왕슬리퍼</button>
+            <button onclick="selectWeapon('hammer', '퍽!!')" id="wp-hammer" class="weapon-btn sketch-btn bg-white py-2 rounded-lg text-center font-bold text-xs">🔨 뿅망치</button>
+            <button onclick="selectWeapon('fly', '철썩!!')" id="wp-fly" class="weapon-btn sketch-btn bg-white py-2 rounded-lg text-center font-bold text-xs">🏸 파리채</button>
+            <button onclick="selectWeapon('thunder', '콰광!!')" id="wp-thunder" class="weapon-btn sketch-btn bg-white py-2 rounded-lg text-center font-bold text-xs">⚡ 마른하늘날벼락</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 킹받는 특징 파츠 조합기 & 게시판 연동 -->
+      <div class="md:col-span-6 bg-white sketch-box p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-meme text-xl">🎨 킹받는 특징 조립하기</h2>
+            <button onclick="randomizeParts()" class="text-xs bg-neutral-200 hover:bg-neutral-300 font-bold px-2.5 py-1 rounded-md">🎲 랜덤 꼴보기싫음</button>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <!-- 헤어 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">머리숱 / 헤어라인</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-hair"></div>
+            </div>
+            <!-- 눈/눈썹 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">눈 / 두꺼운 눈썹</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-eyes"></div>
+            </div>
+            <!-- 안경 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">특이한 안경</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-glasses"></div>
+            </div>
+            <!-- 입 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">삐죽 나온 입 / 표정</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-mouth"></div>
+            </div>
+            <!-- 자세 -->
+            <div>
+              <label class="font-bold text-xs text-neutral-600 block mb-1">특유의 킹받는 자세</label>
+              <div class="grid grid-cols-4 gap-1.5" id="opt-pose"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 캡처 및 게시판 등록 액션 -->
+        <div class="mt-5 pt-4 border-t-2 border-neutral-200 space-y-2">
+          <input id="quickComment" type="text" maxlength="60" placeholder="한 줄 분노 입력 (예: 김팀장은 오늘도 입으로 똥을 싸는구나)" 
+            class="w-full border-2 border-black rounded-lg px-3 py-2 text-sm focus:outline-none focus:bg-yellow-50" />
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadCapture()" class="sketch-btn bg-neutral-100 hover:bg-neutral-200 font-meme text-base py-2.5 rounded-xl">
+              📸 응징 짤 저장
+            </button>
+            <button onclick="postToBoard()" class="sketch-btn bg-red-500 hover:bg-red-600 text-white font-meme text-base py-2.5 rounded-xl">
+              🔥 노답노답에 박제하기
+            </button>
+          </div>
+          <p class="text-[11px] text-neutral-500 text-center">※ 실명·연락처·특정 직장명 기재 시 명예훼손 방지를 위해 삭제될 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 2: 노답노답 게시판 -->
+    <section id="boardSection" class="space-y-4 pt-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b-4 border-black pb-3">
+        <div>
+          <span class="bg-black text-yellow-300 text-xs font-bold px-2 py-0.5 rounded">대나무숲 아님, 화풀이숲임</span>
+          <h2 class="font-meme text-3xl mt-1">🤬 노답노답 게시판</h2>
+        </div>
+        <p class="text-xs text-neutral-600">캐릭터 응징 장면과 한 줄 분노를 남기고 서로 공감해 주세요.</p>
+      </div>
+
+      <!-- 게시글 리스트 -->
+      <div id="boardList" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 숨겨진 캡처용 캔버스 -->
+  <canvas id="exportCanvas" width="480" height="520" class="hidden"></canvas>
+
+  <script>
+    // 1. 멘탈 관리 한 줄 문구 데이터
+    const QUOTES = [
+      "쩔쩔매지 말고 어쩔어쩔로 살 거야",
+      "똥은 피하는 게 아니라 가상으로 때리는 거다",
+      "오늘도 참은 나, 사리 3개 적립 완료",
+      "저 사람은 원래 저렇게 생겨먹은 NPC다",
+      "내 멘탈은 소중하니까 100대만 때리고 잊자",
+      "입으로 똥 싸는 사람은 휴지 대신 뿅망치가 약이다"
+    ];
+
+    // 2. 캐릭터 파츠 SVG 데이터 (졸라맨 B급 감성)
+    const PARTS = {
+      hair: [
+        { name: "3가닥 탈모", svg: `<path d="M108 46 Q102 30 95 36 M120 45 Q120 26 125 32 M132 46 Q140 30 145 38" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>` },
+        { name: "M자 휑함", svg: `<path d="M78 80 C78 45, 105 55, 120 68 C135 55, 162 45, 162 80 C162 40, 78 40, 78 80 Z" fill="#111"/>` },
+        { name: "5:5 떡진머리", svg: `<path d="M76 85 Q80 42 120 55 Q160 42 164 85 Q150 58 120 60 Q90 58 76 85 Z" fill="#111"/>` },
+        { name: "바가지 뚜껑", svg: `<path d="M74 78 C74 35, 166 35, 166 78 Z" fill="#111"/>` }
+      ],
+      eyes: [
+        { name: "치켜뜬 눈+송충이", svg: `
+          <path d="M84 74 L108 82" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+          <path d="M156 74 L132 82" stroke="#111" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="98" cy="88" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="99" cy="88" r="2.5" fill="#111"/>
+          <circle cx="142" cy="88" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="141" cy="88" r="2.5" fill="#111"/>` },
+        { name: "흰자 째려봄", svg: `
+          <path d="M85 76 Q98 70 110 78" fill="none" stroke="#111" stroke-width="4"/>
+          <path d="M130 78 Q142 70 155 76" fill="none" stroke="#111" stroke-width="4"/>
+          <ellipse cx="98" cy="89" rx="9" ry="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="103" cy="88" r="2" fill="#111"/>
+          <ellipse cx="142" cy="89" rx="9" ry="6" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="147" cy="88" r="2" fill="#111"/>` },
+        { name: "게슴츠레 꼰대눈", svg: `
+          <line x1="84" y1="78" x2="110" y2="78" stroke="#111" stroke-width="4.5"/>
+          <line x1="130" y1="78" x2="156" y2="78" stroke="#111" stroke-width="4.5"/>
+          <path d="M86 88 L110 88 M92 88 A5 5 0 0 0 104 88" fill="#111" stroke="#111" stroke-width="2.5"/>
+          <path d="M130 88 L154 88 M136 88 A5 5 0 0 0 148 88" fill="#111" stroke="#111" stroke-width="2.5"/>` },
+        { name: "짝짝이 광기눈", svg: `
+          <path d="M84 72 Q98 64 108 75" fill="none" stroke="#111" stroke-width="4"/>
+          <path d="M132 80 L156 74" stroke="#111" stroke-width="5"/>
+          <circle cx="98" cy="89" r="9" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="98" cy="89" r="2" fill="#111"/>
+          <circle cx="142" cy="89" r="4" fill="#111"/>` }
+      ],
+      glasses: [
+        { name: "맨얼굴", svg: `` },
+        { name: "뺑뺑이 안경", svg: `
+          <circle cx="98" cy="89" r="14" fill="rgba(255,255,255,0.4)" stroke="#111" stroke-width="3"/>
+          <circle cx="142" cy="89" r="14" fill="rgba(255,255,255,0.4)" stroke="#111" stroke-width="3"/>
+          <line x1="112" y1="89" x2="128" y2="89" stroke="#111" stroke-width="3"/>
+          <path d="M94 89 A4 4 0 1 1 102 89" fill="none" stroke="#111" stroke-width="1.5"/>` },
+        { name: "콧등 돋보기", svg: `
+          <rect x="84" y="92" width="26" height="14" rx="3" fill="rgba(200,230,255,0.4)" stroke="#111" stroke-width="3"/>
+          <rect x="130" y="92" width="26" height="14" rx="3" fill="rgba(200,230,255,0.4)" stroke="#111" stroke-width="3"/>
+          <line x1="110" y1="97" x2="130" y2="97" stroke="#111" stroke-width="3"/>` },
+        { name: "검정 뿔테", svg: `
+          <rect x="82" y="80" width="30" height="18" fill="none" stroke="#111" stroke-width="5"/>
+          <rect x="128" y="80" width="30" height="18" fill="none" stroke="#111" stroke-width="5"/>
+          <line x1="112" y1="86" x2="128" y2="86" stroke="#111" stroke-width="5"/>` }
+      ],
+      mouth: [
+        { name: "삐죽 오리입", svg: `<path d="M104 122 Q120 112 136 122 Q120 132 104 122 Z" fill="#fca5a5" stroke="#111" stroke-width="3.5"/>` },
+        { name: "침 튀기는 잔소리", svg: `
+          <ellipse cx="120" cy="122" rx="14" ry="11" fill="#ef4444" stroke="#111" stroke-width="3.5"/>
+          <path d="M110 116 L130 116" stroke="#fff" stroke-width="3"/>
+          <circle cx="145" cy="118" r="2.5" fill="#38bdf8"/><circle cx="152" cy="126" r="2" fill="#38bdf8"/>` },
+        { name: "비웃는 썩소", svg: `<path d="M102 122 Q122 128 138 113" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>` },
+        { name: "팔자주름 툴툴", svg: `
+          <path d="M104 126 Q120 114 136 126" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+          <path d="M98 112 Q92 122 96 130 M142 112 Q148 122 144 130" fill="none" stroke="#111" stroke-width="2"/>` }
+      ],
+      pose: [
+        { name: "삿대질 시전", svg: `
+          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="95" y2="255" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="145" y2="255" stroke="#111" stroke-width="5"/>
+          <path d="M120 165 L75 185 L85 205" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+          <path d="M120 165 L175 155 L205 155" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="175" cy="158" r="7" fill="#fff" stroke="#111" stroke-width="3"/>` },
+        { name: "뒷짐 꼰대자세", svg: `
+          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="100" y2="255" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="140" y2="255" stroke="#111" stroke-width="5"/>
+          <path d="M120 165 L85 190 L105 210" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+          <path d="M120 165 L155 190 L135 210" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` },
+        { name: "팔짱 끼고 한숨", svg: `
+          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="98" y2="255" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="142" y2="255" stroke="#111" stroke-width="5"/>
+          <path d="M120 165 L82 185 L152 185" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+          <path d="M120 165 L158 185 L88 192" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` },
+        { name: "두 손 번쩍 뻔뻔", svg: `
+          <line x1="120" y1="145" x2="120" y2="225" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="95" y2="255" stroke="#111" stroke-width="5"/>
+          <line x1="120" y1="225" x2="145" y2="255" stroke="#111" stroke-width="5"/>
+          <path d="M120 170 L75 135" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>
+          <path d="M120 170 L165 135" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/>` }
+      ]
+    };
+
+    let state = {
+      hair: 0,
+      eyes: 0,
+      glasses: 1,
+      mouth: 0,
+      pose: 0,
+      hits: 0,
+      weaponWord: "짝!!"
+    };
+
+    // 초기 더미 게시글 데이터 (노답노답 게시판)
+    const DEFAULT_POSTS = [
+      {
+        id: 1,
+        target: "김팀장",
+        comment: "김팀장은 오늘도 입으로 똥을 싸는구나",
+        hits: 42,
+        parts: { hair: 0, eyes: 0, glasses: 2, mouth: 1, pose: 0 },
+        likes: { angry: 18, lol: 29, same: 14 },
+        time: "방금 전"
+      },
+      {
+        id: 2,
+        target: "진상손님",
+        comment: "본인이 잘못해놓고 왜 나한테 소리를 지르세요? 뿅망치 100대 적립",
+        hits: 108,
+        parts: { hair: 2, eyes: 3, glasses: 0, mouth: 0, pose: 2 },
+        likes: { angry: 34, lol: 41, same: 27 },
+        time: "12분 전"
+      }
+    ];
+
+    // 웹 오디오 API로 타격 효과음 합성 (파일 불필요)
+    let audioCtx = null;
+    function playHitSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.13);
+      } catch (e) {}
+    }
+
+    // 초기화
+    function init() {
+      rotateQuote();
+      renderOptionButtons();
+      renderCharacter();
+      renderBoard();
+    }
+
+    function rotateQuote() {
+      const q = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+      document.getElementById('splashQuote').innerText = `"${q}"`;
+      document.getElementById('bannerQuote').innerText = q;
+    }
+
+    function closeSplash() {
+      document.getElementById('splashModal').classList.add('hidden');
+    }
+
+    function openSplash() {
+      rotateQuote();
+      document.getElementById('splashModal').classList.remove('hidden');
+    }
+
+    // 파츠 선택 버튼 렌더링
+    function renderOptionButtons() {
+      Object.keys(PARTS).forEach(category => {
+        const container = document.getElementById(`opt-${category}`);
+        container.innerHTML = PARTS[category].map((item, idx) => `
+          <button onclick="setPart('${category}', ${idx})" 
+            class="py-1.5 px-1 rounded border-2 text-xs font-bold truncate transition
+            ${state[category] === idx ? 'bg-yellow-300 border-black' : 'bg-neutral-50 border-neutral-300 hover:border-black'}">
+            ${item.name}
+          </button>
+        `).join('');
+      });
+    }
+
+    function setPart(category, idx) {
+      state[category] = idx;
+      renderOptionButtons();
+      renderCharacter();
+    }
+
+    function randomizeParts() {
+      Object.keys(PARTS).forEach(cat => {
+        state[cat] = Math.floor(Math.random() * PARTS[cat].length);
+      });
+      state.hits = 0;
+      document.getElementById('hitCount').innerText = 0;
+      document.getElementById('layer-damage').classList.add('hidden');
+      renderOptionButtons();
+      renderCharacter();
+    }
+
+    function buildCharacterInnerSvg(p, isDamaged) {
+      return `
+        <g>${PARTS.pose[p.pose].svg}</g>
+        <ellipse cx="120" cy="95" rx="44" ry="50" fill="#fff" stroke="#111" stroke-width="4.5"/>
+        <g>${PARTS.hair[p.hair].svg}</g>
+        <g>${PARTS.eyes[p.eyes].svg}</g>
+        <g>${PARTS.glasses[p.glasses].svg}</g>
+        <g>${PARTS.mouth[p.mouth].svg}</g>
+        ${isDamaged ? `
+          <circle cx="88" cy="108" r="9" fill="#ef4444" opacity="0.6"/>
+          <path d="M 145 52 Q 155 32 165 52" fill="#fca5a5" stroke="#111" stroke-width="3"/>
+          <text x="65" y="65" font-size="22" font-weight="bold" fill="#ef4444">💢</text>
+          <text x="155" y="120" font-size="20" font-weight="bold" fill="#2563eb">💦</text>
+        ` : ''}
+      `;
+    }
+
+    function renderCharacter() {
+      document.getElementById('layer-pose').innerHTML = PARTS.pose[state.pose].svg;
+      document.getElementById('layer-hair').innerHTML = PARTS.hair[state.hair].svg;
+      document.getElementById('layer-eyes').innerHTML = PARTS.eyes[state.eyes].svg;
+      document.getElementById('layer-glasses').innerHTML = PARTS.glasses[state.glasses].svg;
+      document.getElementById('layer-mouth').innerHTML = PARTS.mouth[state.mouth].svg;
+    }
+
+    function selectWeapon(id, word) {
+      state.weaponWord = word;
+      document.querySelectorAll('.weapon-btn').forEach(b => {
+        b.classList.remove('bg-yellow-300');
+        b.classList.add('bg-white');
+      });
+      const active = document.getElementById(`wp-${id}`);
+      active.classList.remove('bg-white');
+      active.classList.add('bg-yellow-300');
+    }
+
+    // 캐릭터 타격 액션
+    let effectTimer;
+    function hitCharacter() {
+      state.hits += 1;
+      document.getElementById('hitCount').innerText = state.hits;
+      playHitSound();
+
+      // 데미지 파츠 활성화
+      document.getElementById('layer-damage').classList.remove('hidden');
+
+      // 흔들림 & 타격 이펙트
+      const svg = document.getElementById('characterSvg');
+      const overlay = document.getElementById('hitEffectOverlay');
+      const hitWord = document.getElementById('hitWord');
+
+      svg.classList.remove('animate-hit');
+      void svg.offsetWidth; // 리플로우 트리거
+      svg.classList.add('animate-hit');
+
+      hitWord.innerText = state.weaponWord;
+      hitWord.style.transform = `rotate(${Math.floor(Math.random() * 40 - 20)}deg) scale(1.1)`;
+      overlay.classList.remove('hidden');
+
+      clearTimeout(effectTimer);
+      effectTimer = setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 280);
+    }
+
+    // SVG를 PNG 이미지로 캡처 다운로드
+    function downloadCapture() {
+      const svgElement = document.getElementById('characterSvg');
+      const svgData = new XMLSerializer().serializeToString(svgElement);
+      const canvas = document.getElementById('exportCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const target = document.getElementById('targetName').value || '이름없음';
+
+      img.onload = function() {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#111111';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+        ctx.drawImage(img, 40, 60, 400, 420);
+
+        ctx.fillStyle = '#111111';
+        ctx.font = 'bold 28px "Jua", sans-serif';
+        ctx.fillText(`[${target}] 누적 ${state.hits}대 응징 완료`, 28, 48);
+
+        ctx.fillStyle = '#888888';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('노싫어요안해요 - 합법적 화풀이 놀이터', 28, 495);
+
+        const link = document.createElement('a');
+        link.download = `응징짤_${target}_${state.hits}대.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      };
+      img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+    }
+
+    // 노답노답 게시판 데이터 관리
+    function getPosts() {
+      const saved = localStorage.getItem('nodap_posts');
+      return saved ? JSON.parse(saved) : DEFAULT_POSTS;
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem('nodap_posts', JSON.stringify(posts));
+    }
+
+    function postToBoard() {
+      const target = document.getElementById('targetName').value.trim() || '익명의 빌런';
+      const comment = document.getElementById('quickComment').value.trim();
+
+      if (!comment) {
+        alert('한 줄 분노 코멘트를 입력해 주세요!');
+        document.getElementById('quickComment').focus();
+        return;
+      }
+
+      const posts = getPosts();
+      posts.unshift({
+        id: Date.now(),
+        target,
+        comment,
+        hits: state.hits,
+        parts: {
+          hair: state.hair,
+          eyes: state.eyes,
+          glasses: state.glasses,
+          mouth: state.mouth,
+          pose: state.pose
+        },
+        likes: { angry: 1, lol: 0, same: 0 },
+        time: '방금 전'
+      });
+
+      savePosts(posts);
+      document.getElementById('quickComment').value = '';
+      renderBoard();
+      document.getElementById('boardSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function addReaction(postId, type) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === postId);
+      if (post) {
+        post.likes[type] += 1;
+        savePosts(posts);
+        renderBoard();
+      }
+    }
+
+    function renderBoard() {
+      const posts = getPosts();
+      const boardList = document.getElementById('boardList');
+      boardList.innerHTML = posts.map(post => `
+        <article class="bg-white sketch-box p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="bg-neutral-900 text-white font-meme text-sm px-2.5 py-0.5 rounded">🎯 ${escapeHtml(post.target)}</span>
+              <span class="text-xs font-bold text-red-600 bg-red-50 border border-red-300 px-2 py-0.5 rounded-full">
+                💥 ${post.hits}대 응징됨
+              </span>
+            </div>
+            
+            <!-- 응징 결과 캐릭터 카드 -->
+            <div class="bg-neutral-50 border-2 border-neutral-200 rounded-xl h-44 flex items-center justify-center my-2 relative">
+              <svg viewBox="0 0 240 260" class="w-40 h-40">
+                ${buildCharacterInnerSvg(post.parts, post.hits > 0)}
+              </svg>
+              <span class="absolute bottom-2 right-2 text-[11px] text-neutral-400">${post.time}</span>
+            </div>
+
+            <!-- 한 줄 분노 코멘트 -->
+            <p class="font-meme text-lg sm:text-xl text-neutral-900 my-3 break-keep leading-snug">
+              "${escapeHtml(post.comment)}"
+            </p>
+          </div>
+
+          <!-- 공감 버튼 3종 -->
+          <div class="grid grid-cols-3 gap-1.5 pt-3 border-t-2 border-neutral-100">
+            <button onclick="addReaction(${post.id}, 'angry')" class="sketch-btn bg-red-50 hover:bg-red-100 py-1.5 px-1 rounded-lg text-xs font-bold">
+              🤬 대신 화내줌 <span class="text-red-600">${post.likes.angry}</span>
+            </button>
+            <button onclick="addReaction(${post.id}, 'lol')" class="sketch-btn bg-yellow-50 hover:bg-yellow-100 py-1.5 px-1 rounded-lg text-xs font-bold">
+              🤣 ㅋㅋㅋ <span class="text-amber-600">${post.likes.lol}</span>
+            </button>
+            <button onclick="addReaction(${post.id}, 'same')" class="sketch-btn bg-blue-50 hover:bg-blue-100 py-1.5 px-1 rounded-lg text-xs font-bold">
+              🫂 나도 겪음 <span class="text-blue-600">${post.likes.same}</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    init();
+  </script>
+</body>
+</html>
