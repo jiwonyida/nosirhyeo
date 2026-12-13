@@ -357,14 +357,19 @@
 
     function buildPigSvg(isFemale) {
       const collarAcc = isFemale
-        ? `<path d="M112 154 L120 158 L112 162 Z M128 154 L120 158 L128 162 Z" fill="#f43f5e" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="120" cy="158" r="2.8" fill="#fb7185" stroke="#111" stroke-width="1.8"/>`
-        : `<polygon points="116,147 124,147 122,155 125,172 120,178 115,172 118,155" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`;
+        ? `<path d="M112 152 L120 156 L112 160 Z M128 152 L120 156 L128 160 Z" fill="#f43f5e" stroke="#111" stroke-width="2" stroke-linejoin="round"/><circle cx="120" cy="156" r="2.8" fill="#fb7185" stroke="#111" stroke-width="1.8"/>`
+        : `<polygon points="116,146 124,146 122,154 126,170 120,176 114,170 118,154" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/>`;
       return `
-        <path d="M100 146 C94 164, 80 184, 84 206 C86 222, 95 232, 102 234 L100 248 L106 244 L111 248 L113 236 Q120 238 127 236 L129 248 L134 244 L140 248 L138 234 C145 232, 154 222, 156 206 C160 184, 146 164, 140 146 Z" fill="#fecdd3" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>
-        <path d="M84 218 C72 222, 68 210, 76 206 C82 204, 84 212, 78 214" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-        <path d="M98 176 Q108 186 116 178 M124 178 Q132 186 142 176" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M92 198 Q112 190 128 196 Q140 200 148 194" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M116 214 L124 222 M124 214 L116 222" stroke="#111" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- 돌돌 말린 핑크 돼지 꼬리 -->
+        <path d="M78 214 C64 218, 56 206, 64 198 C70 192, 78 200, 72 206 C68 209, 64 205, 67 202" fill="none" stroke="#111" stroke-width="7.5" stroke-linecap="round"/>
+        <path d="M78 214 C64 218, 56 206, 64 198 C70 192, 78 200, 72 206 C68 209, 64 205, 67 202" fill="none" stroke="#fecdd3" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- 넙데데하고 흘러내리는 핑크 돼지 몸통 + 발굽 -->
+        <path d="M96 146 C90 158, 78 172, 82 184 C70 196, 68 220, 82 232 C88 237, 94 238, 96 238 L94 252 L101 247 L107 252 L109 239 Q120 241 131 239 L133 252 L139 247 L146 252 L144 238 C146 238, 152 237, 158 232 C172 220, 170 196, 158 184 C162 172, 150 158, 144 146 Z" fill="#fecdd3" stroke="#111" stroke-width="3.8" stroke-linejoin="round"/>
+        <!-- 처진 가슴살 & 흘러내린 뱃살 주름 -->
+        <path d="M88 176 Q102 189 116 180 M124 180 Q138 189 152 176" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <path d="M82 204 Q108 188 134 197 Q148 202 158 194" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+        <!-- X 배꼽 -->
+        <path d="M116 216 L124 224 M124 216 L116 224" stroke="#111" stroke-width="3" stroke-linecap="round"/>
         ${collarAcc}
       `;
     }
@@ -406,7 +411,7 @@
         },
         {
           name: "통통·동글형",
-          metrics: { shoulderW: 23, armStartY: 162, armStroke: 4.5, hipY: 236, hipSpread: 0, legSpread: 0, footY: 248, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          metrics: { shoulderW: 25, armStartY: 160, armStroke: 4.5, armFill: "#fecdd3", hipY: 238, hipSpread: 0, legSpread: 0, footY: 252, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
           svg: buildPigSvg(false)
         },
         {
@@ -438,7 +443,7 @@
         },
         {
           name: "동글·통통형",
-          metrics: { shoulderW: 23, armStartY: 162, armStroke: 4.2, hipY: 236, hipSpread: 0, legSpread: 0, footY: 248, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
+          metrics: { shoulderW: 25, armStartY: 160, armStroke: 4.5, armFill: "#fecdd3", hipY: 238, hipSpread: 0, legSpread: 0, footY: 252, legStroke: 0, noLegs: true, headDx: 0, headDy: 0 },
           svg: buildPigSvg(true)
         },
         {
@@ -565,24 +570,22 @@
         <line x1="${120 - m.hipSpread}" y1="${m.hipY}" x2="${120 - m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
         <line x1="${120 + m.hipSpread}" y1="${m.hipY}" x2="${120 + m.legSpread}" y2="${m.footY}" stroke="#111" stroke-width="${lw}" stroke-linecap="round"/>
       `;
+      const drawArm = (d, extra = '') => m.armFill
+        ? `<path d="${d}" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${m.armFill}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>${extra}`
+        : `<path d="${d}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>${extra}`;
       let arms = '';
       if (poseIdx === 0) {
-        arms = `
-          <path d="M${lx} ${sy} L${lx - 26} ${sy + 22} L${lx - 18} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
-          <path d="M${rx} ${sy} L${rx + 36} ${sy - 10} L${rx + 62} ${sy - 10}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
-          <circle cx="${rx + 36}" cy="${sy - 7}" r="6" fill="#fff" stroke="#111" stroke-width="2.5"/>`;
+        arms = drawArm(`M${lx} ${sy} L${lx - 26} ${sy + 22} L${lx - 18} ${sy + 42}`)
+          + drawArm(`M${rx} ${sy} L${rx + 36} ${sy - 10} L${rx + 62} ${sy - 10}`, `<circle cx="${rx + 36}" cy="${sy - 7}" r="6" fill="${m.armFill || '#fff'}" stroke="#111" stroke-width="2.5"/>`);
       } else if (poseIdx === 1) {
-        arms = `
-          <path d="M${lx} ${sy} L${lx - 18} ${sy + 24} L${120 - 12} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
-          <path d="M${rx} ${sy} L${rx + 18} ${sy + 24} L${120 + 12} ${sy + 42}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+        arms = drawArm(`M${lx} ${sy} L${lx - 18} ${sy + 24} L${120 - 12} ${sy + 42}`)
+          + drawArm(`M${rx} ${sy} L${rx + 18} ${sy + 24} L${120 + 12} ${sy + 42}`);
       } else if (poseIdx === 2) {
-        arms = `
-          <path d="M${lx} ${sy} L${lx - 12} ${sy + 20} L${rx + 6} ${sy + 20}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
-          <path d="M${rx} ${sy} L${rx + 12} ${sy + 20} L${lx - 6} ${sy + 27}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+        arms = drawArm(`M${lx} ${sy} L${lx - 12} ${sy + 20} L${rx + 6} ${sy + 20}`)
+          + drawArm(`M${rx} ${sy} L${rx + 12} ${sy + 20} L${lx - 6} ${sy + 27}`);
       } else {
-        arms = `
-          <path d="M${lx} ${sy} L${lx - 28} ${sy - 34}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>
-          <path d="M${rx} ${sy} L${rx + 28} ${sy - 34}" fill="none" stroke="#111" stroke-width="${aw}" stroke-linecap="round"/>`;
+        arms = drawArm(`M${lx} ${sy} L${lx - 28} ${sy - 34}`)
+          + drawArm(`M${rx} ${sy} L${rx + 28} ${sy - 34}`);
       }
       return legs + arms;
     }
